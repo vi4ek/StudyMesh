@@ -102,7 +102,7 @@ class HomeScreen extends StatelessWidget {
         return GroupTile(
           group: group,
           onTap: () => Navigator.of(context).pushNamed(
-            AppRoutes.groupInfo,
+            AppRoutes.chat,
             arguments: group,
           ),
           onInfoTap: () => Navigator.of(context).pushNamed(

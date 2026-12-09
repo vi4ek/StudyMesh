@@ -5,7 +5,9 @@ import 'core/routes.dart';
 import 'core/theme.dart';
 import 'models/group.dart';
 import 'providers/auth_provider.dart';
+import 'providers/chat_provider.dart';
 import 'providers/group_provider.dart';
+import 'screens/chat_screen.dart';
 import 'screens/create_group_screen.dart';
 import 'screens/group_info_screen.dart';
 import 'screens/home_screen.dart';
@@ -32,6 +34,9 @@ class StudyMeshApp extends StatelessWidget {
             return provider;
           },
         ),
+        ChangeNotifierProvider<ChatProvider>(
+          create: (_) => ChatProvider(),
+        ),
       ],
       child: MaterialApp(
         title: 'StudyMesh',
@@ -51,6 +56,12 @@ class StudyMeshApp extends StatelessWidget {
             final group = settings.arguments as Group;
             return MaterialPageRoute(
               builder: (_) => GroupInfoScreen(group: group),
+            );
+          }
+          if (settings.name == AppRoutes.chat) {
+            final group = settings.arguments as Group;
+            return MaterialPageRoute(
+              builder: (_) => ChatScreen(group: group),
             );
           }
           return null;

@@ -8,4 +8,5 @@ class AppRoutes {
   static const String createGroup = '/create-group';
   static const String joinGroup = '/join-group';
   static const String groupInfo = '/group-info';
+  static const String chat = '/chat';
 }
