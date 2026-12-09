@@ -1,0 +1,30 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment & Secrets
+.env
+*.env
+*.jks
+*.keystore
+key.properties
+android/key.properties
+**/google-services.json
+**/GoogleService-Info.plist
+lib/firebase_options.dart
+
+# Cloud Functions
+functions/node_modules/
+functions/lib/
