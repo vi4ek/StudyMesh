@@ -19,6 +19,13 @@ class HomeScreen extends StatelessWidget {
         title: const Text('StudyMesh'),
         actions: [
           IconButton(
+            tooltip: 'Nearby P2P',
+            icon: const Icon(Icons.wifi_tethering),
+            onPressed: () {
+              Navigator.of(context).pushNamed(AppRoutes.permissions);
+            },
+          ),
+          IconButton(
             tooltip: 'Join with code',
             icon: const Icon(Icons.group_add_outlined),
             onPressed: () {

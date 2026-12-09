@@ -8,29 +8,40 @@ import '../models/message.dart';
 import '../services/connectivity_service.dart';
 import '../services/transport/firebase_transport.dart';
 import '../services/transport/message_transport.dart';
+import '../services/transport/nearby_transport.dart';
 
 class ChatProvider extends ChangeNotifier {
   final MessageTransport _transport;
+  final NearbyTransport _nearbyTransport;
   final MessageCache _cache;
   final ConnectivityService _connectivity;
   final Uuid _uuid = const Uuid();
 
   final Map<String, List<Message>> _messagesByGroup = {};
   final Map<String, StreamSubscription<List<Message>>> _subscriptions = {};
-  StreamSubscription<bool>? _connectivitySub;
+  final Map<String, StreamSubscription<List<Message>>> _nearbySubscriptions = {};
   String? _activeGroupId;
   bool _isOnline = true;
   bool _isRetrying = false;
+  StreamSubscription<bool>? _connectivitySub;
 
   ChatProvider({
     MessageTransport? transport,
+    NearbyTransport? nearbyTransport,
     MessageCache? cache,
     ConnectivityService? connectivity,
   })  : _transport = transport ?? FirebaseTransport(),
+        _nearbyTransport = nearbyTransport ?? NearbyTransport(),
         _cache = cache ?? MessageCache(),
         _connectivity = connectivity ?? ConnectivityService() {
     _initConnectivity();
   }
+
+  Future<void> startNearbyHost(String displayName) =>
+      _nearbyTransport.startHost(displayName);
+
+  Future<void> joinNearbyMesh(String displayName) =>
+      _nearbyTransport.startDiscovery(displayName);
 
   bool get isOnline => _isOnline;
 
@@ -60,15 +71,23 @@ class ChatProvider extends ChangeNotifier {
     _messagesByGroup[groupId] = _dedupeAndSort(cached);
     notifyListeners();
 
-    // 2. Subscribe to transport stream if not already listening.
+    // 2. Subscribe to online (Firebase) and offline (Nearby P2P) streams;
+    // _mergeIncoming deduplicates by clientId so dual-delivered messages show once.
     _subscriptions[groupId]?.cancel();
     _subscriptions[groupId] = _transport.watchMessages(groupId).listen(
       (incoming) async {
         await _mergeIncoming(groupId, incoming);
       },
-      onError: (_) {
-        // Keep cached messages visible if stream fails while offline.
+      onError: (_) {},
+    );
+
+    _nearbySubscriptions[groupId]?.cancel();
+    _nearbySubscriptions[groupId] =
+        _nearbyTransport.watchMessages(groupId).listen(
+      (incoming) async {
+        await _mergeIncoming(groupId, incoming);
       },
+      onError: (_) {},
     );
   }
 
@@ -77,6 +96,7 @@ class ChatProvider extends ChangeNotifier {
       _activeGroupId = null;
     }
     _subscriptions.remove(groupId)?.cancel();
+    _nearbySubscriptions.remove(groupId)?.cancel();
   }
 
   Future<void> sendMessage({
@@ -111,20 +131,25 @@ class ChatProvider extends ChangeNotifier {
   }
 
   Future<void> _deliverMessage(Message message) async {
+    var delivered = false;
+
+    if (_nearbyTransport.isConnected) {
+      try {
+        await _nearbyTransport.send(message);
+        delivered = true;
+      } catch (_) {}
+    }
+
     try {
       await _transport.send(message);
-      await _updateMessageStatus(
-        message.groupId,
-        message.clientId,
-        MessageStatus.sent,
-      );
-    } catch (_) {
-      await _updateMessageStatus(
-        message.groupId,
-        message.clientId,
-        MessageStatus.failed,
-      );
-    }
+      delivered = true;
+    } catch (_) {}
+
+    await _updateMessageStatus(
+      message.groupId,
+      message.clientId,
+      delivered ? MessageStatus.sent : MessageStatus.failed,
+    );
   }
 
   Future<void> retryMessage(Message message) async {
@@ -193,7 +218,11 @@ class ChatProvider extends ChangeNotifier {
     for (final sub in _subscriptions.values) {
       sub.cancel();
     }
+    for (final sub in _nearbySubscriptions.values) {
+      sub.cancel();
+    }
     _transport.dispose();
+    _nearbyTransport.dispose();
     super.dispose();
   }
 }

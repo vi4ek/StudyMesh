@@ -13,6 +13,7 @@ import 'screens/group_info_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/join_group_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/permissions_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/splash_screen.dart';
 
@@ -50,6 +51,7 @@ class StudyMeshApp extends StatelessWidget {
           AppRoutes.home: (_) => const HomeScreen(),
           AppRoutes.createGroup: (_) => const CreateGroupScreen(),
           AppRoutes.joinGroup: (_) => const JoinGroupScreen(),
+          AppRoutes.permissions: (_) => const PermissionsScreen(),
         },
         onGenerateRoute: (settings) {
           if (settings.name == AppRoutes.groupInfo) {
