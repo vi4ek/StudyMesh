@@ -1,7 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-class SplashScreen extends StatelessWidget {
+import '../core/routes.dart';
+import '../providers/auth_provider.dart';
+
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  bool _navigated = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final auth = context.watch<AuthProvider>();
+    if (_navigated || auth.status == AuthStatus.unknown) return;
+
+    _navigated = true;
+    final target = auth.status == AuthStatus.authenticated
+        ? AppRoutes.home
+        : AppRoutes.login;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacementNamed(target);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
