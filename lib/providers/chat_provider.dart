@@ -5,24 +5,49 @@ import 'package:uuid/uuid.dart';
 
 import '../data/message_cache.dart';
 import '../models/message.dart';
+import '../services/connectivity_service.dart';
 import '../services/transport/firebase_transport.dart';
 import '../services/transport/message_transport.dart';
 
 class ChatProvider extends ChangeNotifier {
   final MessageTransport _transport;
   final MessageCache _cache;
+  final ConnectivityService _connectivity;
   final Uuid _uuid = const Uuid();
 
   final Map<String, List<Message>> _messagesByGroup = {};
   final Map<String, StreamSubscription<List<Message>>> _subscriptions = {};
+  StreamSubscription<bool>? _connectivitySub;
   String? _activeGroupId;
+  bool _isOnline = true;
   bool _isRetrying = false;
 
   ChatProvider({
     MessageTransport? transport,
     MessageCache? cache,
+    ConnectivityService? connectivity,
   })  : _transport = transport ?? FirebaseTransport(),
-        _cache = cache ?? MessageCache();
+        _cache = cache ?? MessageCache(),
+        _connectivity = connectivity ?? ConnectivityService() {
+    _initConnectivity();
+  }
+
+  bool get isOnline => _isOnline;
+
+  Future<void> _initConnectivity() async {
+    _isOnline = await _connectivity.checkOnline();
+    notifyListeners();
+
+    _connectivitySub = _connectivity.onStatusChange.listen((online) async {
+      final wasOffline = !_isOnline;
+      _isOnline = online;
+      notifyListeners();
+
+      if (online && wasOffline) {
+        await retryAllPendingAndFailed();
+      }
+    });
+  }
 
   List<Message> messagesFor(String groupId) =>
       _messagesByGroup[groupId] ?? const [];
@@ -164,6 +189,7 @@ class ChatProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _connectivitySub?.cancel();
     for (final sub in _subscriptions.values) {
       sub.cancel();
     }

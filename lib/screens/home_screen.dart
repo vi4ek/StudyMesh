@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/routes.dart';
 import '../providers/auth_provider.dart';
 import '../providers/group_provider.dart';
+import '../widgets/connection_banner.dart';
 import '../widgets/group_tile.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -37,7 +38,12 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: _buildBody(context, groupProvider),
+      body: Column(
+        children: [
+          const ConnectionBanner(),
+          Expanded(child: _buildBody(context, groupProvider)),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           groupProvider.clearError();

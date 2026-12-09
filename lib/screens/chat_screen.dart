@@ -5,6 +5,7 @@ import '../core/routes.dart';
 import '../models/group.dart';
 import '../providers/auth_provider.dart';
 import '../providers/chat_provider.dart';
+import '../widgets/connection_banner.dart';
 import '../widgets/input_bar.dart';
 import '../widgets/message_bubble.dart';
 
@@ -58,6 +59,7 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
       body: Column(
         children: [
+          const ConnectionBanner(),
           Expanded(
             child: messages.isEmpty
                 ? const Center(
