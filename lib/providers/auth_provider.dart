@@ -5,11 +5,13 @@ import 'package:flutter/foundation.dart';
 
 import '../models/app_user.dart';
 import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
 class AuthProvider extends ChangeNotifier {
   final AuthService _authService;
+  final NotificationService _notificationService;
   StreamSubscription<User?>? _authSub;
 
   AuthStatus _status = AuthStatus.unknown;
@@ -17,8 +19,11 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
-  AuthProvider({AuthService? authService})
-      : _authService = authService ?? AuthService() {
+  AuthProvider({
+    AuthService? authService,
+    NotificationService? notificationService,
+  })  : _authService = authService ?? AuthService(),
+        _notificationService = notificationService ?? NotificationService() {
     _listenToAuthChanges();
   }
 
@@ -57,6 +62,7 @@ class AuthProvider extends ChangeNotifier {
 
       _status = AuthStatus.authenticated;
       notifyListeners();
+      unawaited(_notificationService.initForUser(firebaseUser.uid));
     });
   }
 
@@ -148,6 +154,7 @@ class AuthProvider extends ChangeNotifier {
   @override
   void dispose() {
     _authSub?.cancel();
+    _notificationService.dispose();
     super.dispose();
   }
 }
