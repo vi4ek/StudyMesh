@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../core/routes.dart';
 import '../models/app_user.dart';
 import '../models/group.dart';
 import '../providers/auth_provider.dart';
@@ -36,8 +37,10 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
         );
 
     if (left && mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst || !route.willHandlePopInternally);
-      Navigator.of(context).pop();
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.home,
+        (_) => false,
+      );
     }
   }
 
