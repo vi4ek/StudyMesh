@@ -72,6 +72,10 @@ class _InputBarState extends State<InputBar> {
               const SizedBox(width: 8),
               IconButton.filled(
                 onPressed: _handleSend,
+                style: IconButton.styleFrom(
+                  backgroundColor: colorScheme.secondary,
+                  foregroundColor: colorScheme.onSecondary,
+                ),
                 icon: const Icon(Icons.send_rounded),
               ),
             ],

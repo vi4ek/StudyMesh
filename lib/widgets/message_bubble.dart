@@ -19,9 +19,8 @@ class MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final bubbleColor =
-        isMe ? colorScheme.primaryContainer : colorScheme.surfaceContainerHighest;
-    final textColor =
-        isMe ? colorScheme.onPrimaryContainer : colorScheme.onSurface;
+        isMe ? colorScheme.primary : colorScheme.surfaceContainerHighest;
+    final textColor = isMe ? colorScheme.onPrimary : colorScheme.onSurface;
     final timeLabel = DateFormat('h:mm a').format(message.sentAt);
 
     return Align(
@@ -49,7 +48,7 @@ class MessageBubble extends StatelessWidget {
                 message.senderName,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: colorScheme.primary,
+                      color: colorScheme.secondary,
                     ),
               ),
               const SizedBox(height: 2),
@@ -65,12 +64,12 @@ class MessageBubble extends StatelessWidget {
                 Text(
                   timeLabel,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: textColor.withValues(alpha: 0.7),
+                        color: textColor.withValues(alpha: 0.75),
                       ),
                 ),
                 if (isMe) ...[
                   const SizedBox(width: 6),
-                  _buildStatusIcon(context),
+                  _buildStatusIcon(context, textColor),
                 ],
               ],
             ),
@@ -80,12 +79,12 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusIcon(BuildContext context) {
+  Widget _buildStatusIcon(BuildContext context, Color textColor) {
     switch (message.status) {
       case MessageStatus.pending:
-        return const Icon(Icons.schedule, size: 14);
+        return Icon(Icons.schedule, size: 14, color: textColor);
       case MessageStatus.sent:
-        return const Icon(Icons.done_all, size: 14);
+        return Icon(Icons.done_all, size: 14, color: textColor);
       case MessageStatus.failed:
         return GestureDetector(
           onTap: onRetry,
@@ -95,14 +94,14 @@ class MessageBubble extends StatelessWidget {
               Icon(
                 Icons.error_outline,
                 size: 14,
-                color: Theme.of(context).colorScheme.error,
+                color: Theme.of(context).colorScheme.errorContainer,
               ),
               const SizedBox(width: 2),
               Text(
                 'Retry',
                 style: TextStyle(
                   fontSize: 11,
-                  color: Theme.of(context).colorScheme.error,
+                  color: Theme.of(context).colorScheme.errorContainer,
                   fontWeight: FontWeight.bold,
                 ),
               ),
