@@ -20,6 +20,8 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   late final ChatProvider _chatProvider;
+  final _scrollController = ScrollController();
+  int _lastCount = 0;
 
   @override
   void initState() {
@@ -32,8 +34,18 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _chatProvider.closeGroup(widget.group.id);
     super.dispose();
+  }
+
+  void _scrollToBottom() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      _scrollController.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
@@ -41,9 +53,25 @@ class _ChatScreenState extends State<ChatScreen> {
     final user = context.watch<AuthProvider>().user;
     final messages = context.watch<ChatProvider>().messagesFor(widget.group.id);
 
+    if (messages.length != _lastCount) {
+      _lastCount = messages.length;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.group.name),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.group.name),
+            Text(
+              '${widget.group.memberIds.length} member${widget.group.memberIds.length == 1 ? '' : 's'}',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Group info',
@@ -66,7 +94,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: Text('No messages yet. Start the discussion!'),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
                     itemCount: messages.length,
                     itemBuilder: (context, index) {
                       final message = messages[index];

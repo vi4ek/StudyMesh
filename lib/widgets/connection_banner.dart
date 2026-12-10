@@ -9,26 +9,24 @@ class ConnectionBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isOnline = context.select<ChatProvider, bool>((c) => c.isOnline);
+    if (isOnline) return const SizedBox.shrink();
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
+    return Container(
       width: double.infinity,
-      color: isOnline ? Colors.green.shade600 : Colors.orange.shade800,
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
-      child: Row(
+      color: Colors.orange.shade800,
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            isOnline ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+            Icons.cloud_off_outlined,
             size: 16,
             color: Colors.white,
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: 6),
           Text(
-            isOnline
-                ? 'Online'
-                : 'Offline - messages will sync when reconnected',
-            style: const TextStyle(
+            'Offline - messages will sync when reconnected',
+            style: TextStyle(
               color: Colors.white,
               fontSize: 12,
               fontWeight: FontWeight.w600,
