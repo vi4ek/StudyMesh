@@ -9,6 +9,7 @@ import 'providers/chat_provider.dart';
 import 'providers/group_provider.dart';
 import 'screens/chat_screen.dart';
 import 'screens/create_group_screen.dart';
+import 'screens/forgot_password_screen.dart';
 import 'screens/group_info_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/join_group_screen.dart';
@@ -56,6 +57,12 @@ class StudyMeshApp extends StatelessWidget {
           AppRoutes.permissions: (_) => const PermissionsScreen(),
         },
         onGenerateRoute: (settings) {
+          if (settings.name == AppRoutes.forgotPassword) {
+            final initialEmail = (settings.arguments as String?) ?? '';
+            return MaterialPageRoute(
+              builder: (_) => ForgotPasswordScreen(initialEmail: initialEmail),
+            );
+          }
           if (settings.name == AppRoutes.groupInfo) {
             final group = settings.arguments as Group;
             return MaterialPageRoute(

@@ -38,61 +38,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _showForgotPasswordDialog() async {
-    final resetEmailController = TextEditingController(
-      text: _emailController.text.trim(),
-    );
-    final dialogFormKey = GlobalKey<FormState>();
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Reset Password'),
-        content: Form(
-          key: dialogFormKey,
-          child: TextFormField(
-            controller: resetEmailController,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              hintText: 'Enter your account email',
-            ),
-            validator: Validators.email,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (dialogFormKey.currentState!.validate()) {
-                Navigator.of(dialogContext).pop(true);
-              }
-            },
-            child: const Text('Send Link'),
-          ),
-        ],
-      ),
-    );
-
-    final email = resetEmailController.text.trim();
-    resetEmailController.dispose();
-
-    if (confirmed != true || !mounted) return;
-
-    final auth = context.read<AuthProvider>();
-    final sent = await auth.resetPassword(email);
-    if (!mounted) return;
-
-    if (sent) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Password reset link sent to $email')),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -148,8 +93,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed:
-                          auth.isLoading ? null : _showForgotPasswordDialog,
+                      onPressed: auth.isLoading
+                          ? null
+                          : () {
+                              auth.clearError();
+                              Navigator.of(context).pushNamed(
+                                AppRoutes.forgotPassword,
+                                arguments: _emailController.text.trim(),
+                              );
+                            },
                       child: const Text('Forgot password?'),
                     ),
                   ),
