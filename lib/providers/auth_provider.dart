@@ -115,6 +115,24 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> resetPassword(String email) async {
+    _setLoading(true);
+    _errorMessage = null;
+    try {
+      await _authService.sendPasswordResetEmail(email);
+      _setLoading(false);
+      return true;
+    } on FirebaseAuthException catch (e) {
+      _errorMessage = _friendlyAuthError(e.code, e.message);
+      _setLoading(false);
+      return false;
+    } catch (_) {
+      _errorMessage = 'Could not send password reset email.';
+      _setLoading(false);
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     _errorMessage = null;
     await _authService.logout();
