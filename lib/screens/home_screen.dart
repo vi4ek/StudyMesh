@@ -39,7 +39,7 @@ class HomeScreen extends StatelessWidget {
             onPressed: () async {
               await context.read<AuthProvider>().logout();
               if (context.mounted) {
-                Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+                Navigator.of(context).pushReplacementNamed(AppRoutes.welcome);
               }
             },
           ),

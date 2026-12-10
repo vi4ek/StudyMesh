@@ -16,6 +16,7 @@ import 'screens/login_screen.dart';
 import 'screens/permissions_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/welcome_screen.dart';
 
 class StudyMeshApp extends StatelessWidget {
   const StudyMeshApp({super.key});
@@ -46,6 +47,7 @@ class StudyMeshApp extends StatelessWidget {
         initialRoute: AppRoutes.splash,
         routes: {
           AppRoutes.splash: (_) => const SplashScreen(),
+          AppRoutes.welcome: (_) => const WelcomeScreen(),
           AppRoutes.login: (_) => const LoginScreen(),
           AppRoutes.signup: (_) => const SignupScreen(),
           AppRoutes.home: (_) => const HomeScreen(),

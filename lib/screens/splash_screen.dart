@@ -23,7 +23,7 @@ class _SplashScreenState extends State<SplashScreen> {
     _navigated = true;
     final target = auth.status == AuthStatus.authenticated
         ? AppRoutes.home
-        : AppRoutes.login;
+        : AppRoutes.welcome;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
